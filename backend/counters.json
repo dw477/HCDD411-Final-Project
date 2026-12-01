@@ -1,0 +1,10 @@
+[
+  {
+    "_id": "listings",
+    "nextListingId": 9
+  },
+  {
+    "_id": "claims",
+    "nextClaimId": 4
+  }
+]

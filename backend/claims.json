@@ -1,0 +1,26 @@
+
+{
+  "claims": [
+    {
+      "_id": 1,
+      "listingId": 2,
+      "name": "Alex Example",
+      "message": "The bottle has a distinctive mark.",
+      "status": "pending"
+    },
+    {
+      "_id": 2,
+      "listingId": 2,
+      "name": "Jordan Example",
+      "message": "I can describe the lid.",
+      "status": "rejected"
+    },
+    {
+      "_id": 3,
+      "listingId": 4,
+      "name": "Taylor Example",
+      "message": "I can describe the keyring.",
+      "status": "pending"
+    }
+  ]
+}

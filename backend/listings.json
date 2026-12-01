@@ -1,0 +1,77 @@
+
+{
+  "listings": [
+    {
+      "_id": 1,
+      "type": "lost",
+      "title": "Black backpack",
+      "description": "Black backpack with a keychain",
+      "category": "bags",
+      "location": "HUB",
+      "status": "active"
+    },
+    {
+      "_id": 2,
+      "type": "found",
+      "title": "Blue water bottle",
+      "description": "Blue insulated bottle",
+      "category": "other",
+      "location": "Pattee Library",
+      "status": "active"
+    },
+    {
+      "_id": 3,
+      "type": "lost",
+      "title": "Wireless headphones",
+      "description": "Black over-ear headphones",
+      "category": "electronics",
+      "location": "Willard Building",
+      "status": "active"
+    },
+    {
+      "_id": 4,
+      "type": "found",
+      "title": "Car keys",
+      "description": "Keys with a blue keyring",
+      "category": "keys",
+      "location": "Pollock Commons",
+      "status": "active"
+    },
+    {
+      "_id": 5,
+      "type": "found",
+      "title": "Penn State hoodie",
+      "description": "Gray hoodie",
+      "category": "clothing",
+      "location": "IM Building",
+      "status": "active"
+    },
+    {
+      "_id": 6,
+      "type": "lost",
+      "title": "Student ID",
+      "description": "Lost student ID; no identifying number posted",
+      "category": "identification",
+      "location": "HUB",
+      "status": "active"
+    },
+    {
+      "_id": 7,
+      "type": "found",
+      "title": "Laptop charger",
+      "description": "USB-C charger",
+      "category": "electronics",
+      "location": "West Commons",
+      "status": "active"
+    },
+    {
+      "_id": 8,
+      "type": "lost",
+      "title": "Black umbrella",
+      "description": "Compact umbrella",
+      "category": "other",
+      "location": "Sparks Building",
+      "status": "resolved"
+    }
+  ]
+}
