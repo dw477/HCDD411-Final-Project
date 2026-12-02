@@ -1,19 +1,29 @@
 {
-  "name": "backend",
+  "name": "nittany-exchange-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Backend for Nittany Exchange",
+  "type": "module",
+  "private": true,
   "scripts": {
-    "dev": "nodemon server.mjs",
-    "check": "node --env-file=.env check-connection.mjs"
+    "start": "node --env-file=.env server.mjs",
+    "dev": "nodemon --exec \"node --env-file=.env\" server.mjs",
+    "check": "node --env-file=.env check-connection.mjs",
+    "get": "node client-get.mjs",
+    "create-listing": "node client-create-listing.mjs",
+    "update-listing": "node client-update-listing.mjs",
+    "delete-listing": "node client-delete-listing.mjs",
+    "create-claim": "node client-create-claim.mjs",
+    "update-claim": "node client-update-claim.mjs",
+    "delete-claim": "node client-delete-claim.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "express": "^5.3.0",
-    "mongodb": "^7.9.1",
+    "express": "^5.1.0",
+    "mongodb": "7.7.0"
+  },
+  "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }
