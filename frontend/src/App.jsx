@@ -1,4 +1,16 @@
 import React, { useEffect, useState } from "react"
+import ListingDialog from "./ListingDialog.jsx"
+
+async function requestListings(path, options) {
+  const response = await fetch(path, options)
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    throw new Error(body?.error || `Request failed (HTTP ${response.status}).`)
+  }
+  if (response.status !== 204) {
+    return response.json()
+  }
+}
 
 function formatDate(value) {
   if (!value)
@@ -25,7 +37,7 @@ function ListingFact({ label, value }) {
   )
 }
 
-function ListingCard({ listing }) {
+function ListingCard({ listing, onEdit, onDelete }) {
   return (
     <li className = {"listing listing-" + listing.type}>
       <div className = "listing-head">
@@ -40,13 +52,17 @@ function ListingCard({ listing }) {
         <ListingFact label = "Posted" value = {formatDate(listing.createdAt)} />
         <ListingFact label = "Listing ID" value = {listing._id} />
       </dl>
+      <div className="actions listing-actions">
+        <button type="button" className="secondary" aria-label={`Edit ${listing.title}`} onClick={() => onEdit(listing)}>Edit</button>
+        <button type="button" className="secondary danger-text" aria-label={`Delete ${listing.title}`} onClick={() => onDelete(listing)}>Delete</button>
+      </div>
     </li>
   )
 }
 
-function ListingGroup({ heading, summary, listings, emptyText }) {
+function ListingGroup({ heading, summary, listings, emptyText, onEdit, onDelete }) {
   const cards = listings.map((listing) => (
-    <ListingCard key = {listing._id} listing = {listing} />
+    <ListingCard key={listing._id} listing={listing} onEdit={onEdit} onDelete={onDelete} />
   ))
 
   let body = <p className = "empty">{emptyText}</p>
@@ -72,40 +88,89 @@ export default function App() {
   const [listings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState("")
+  const [status, setStatus] = useState("active")
+  const [dialog, setDialog] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState("")
+  const [message, setMessage] = useState("")
 
-  function loadListings() {
+  async function loadListings(listingStatus) {
     setLoading(true)
     setLoadError("")
 
-    let requestSucceeded = false
-
-    fetch("/listings", { method: "GET" })
-      .then((response) => {
-        requestSucceeded = response.ok
-        return response.json()
-      })
-      .then((data) => {
-        if (!requestSucceeded)
-        {
-          throw new Error(data.error || "Could not load listings.")
-        }
-
-        setListings(data)
-      })
-      .catch((error) => {
-        setLoadError(error.message)
-      })
-      .finally(() => {
-        setLoading(false)
-      })
+    try {
+      setListings(await requestListings(`/listings?status=${listingStatus}`))
+    } catch (error) {
+      setLoadError(error.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
-    loadListings()
+    loadListings("active")
   }, [])
+
+  function openDialog(action, listing) {
+    setSaveError("")
+    setMessage("")
+    setDialog({ action, listing })
+  }
+
+  function changeStatus(event) {
+    const nextStatus = event.target.value
+    setStatus(nextStatus)
+    setMessage("")
+    loadListings(nextStatus)
+  }
+
+  async function submitListing(event) {
+    event.preventDefault()
+    const { action, listing } = dialog
+    const deleting = action === "delete"
+    const creating = action === "create"
+    const path = creating ? "/listings" : `/listings/${listing._id}`
+    const options = { method: deleting ? "DELETE" : creating ? "POST" : "PATCH" }
+
+    if (!deleting) {
+      const fields = Object.fromEntries(new FormData(event.currentTarget))
+      fields.title = fields.title.trim()
+      fields.location = fields.location.trim()
+      fields.description = fields.description.trim()
+      if (!fields.title || !fields.location) {
+        setSaveError("Enter an item name and location.")
+        return
+      }
+      options.headers = { "Content-Type": "application/json" }
+      options.body = JSON.stringify(fields)
+    }
+
+    setSaving(true)
+    setSaveError("")
+    try {
+      const saved = await requestListings(path, options)
+      setDialog(null)
+      if (deleting) {
+        setMessage("Listing deleted.")
+        await loadListings(status)
+      } else {
+        setMessage(creating ? "Listing posted." : "Listing updated.")
+        setStatus(saved.status)
+        await loadListings(saved.status)
+      }
+    } catch (error) {
+      setSaveError(error.message)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const lostListings = listings.filter((listing) => listing.type === "lost")
   const foundListings = listings.filter((listing) => listing.type === "found")
+  const listingActions = {
+    onEdit: (listing) => openDialog("edit", listing),
+    onDelete: (listing) => openDialog("delete", listing),
+  }
 
   let board = null
 
@@ -121,8 +186,8 @@ export default function App() {
   {
     board = (
       <div className = "board">
-        <ListingGroup heading = "Lost items" summary = "Items a student reported missing." listings = {lostListings} emptyText = "No lost items are posted right now." />
-        <ListingGroup heading = "Found items" summary = "Items turned in and waiting to be claimed." listings = {foundListings} emptyText = "No found items are posted right now." />
+        <ListingGroup heading="Lost items" summary="Items a student reported missing." listings={lostListings} emptyText={`No ${status} lost listings.`} {...listingActions} />
+        <ListingGroup heading="Found items" summary="Items turned in on campus." listings={foundListings} emptyText={`No ${status} found listings.`} {...listingActions} />
       </div>
     )
   }
@@ -134,9 +199,23 @@ export default function App() {
           <h1>Campus Lost and Found</h1>
           <p>Browse items reported lost and items turned in across campus.</p>
         </div>
-        <button type = "button" onClick = {loadListings} disabled = {loading}>Refresh listings</button>
+        <button type="button" onClick={() => openDialog("create")} disabled={loading || saving}>Post a listing</button>
       </header>
+      <div className="actions board-tools">
+        <label>
+          Listing status
+          <select value={status} disabled={loading || saving} onChange={changeStatus}>
+            <option value="active">Active</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </label>
+        <button type="button" className="secondary" onClick={() => loadListings(status)} disabled={loading || saving}>Refresh listings</button>
+      </div>
+      {message && <p className="success" role="status">{message}</p>}
       {board}
+      {dialog && (
+        <ListingDialog {...dialog} busy={saving} error={saveError} onClose={() => setDialog(null)} onSubmit={submitListing} />
+      )}
     </main>
   )
 }

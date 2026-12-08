@@ -230,6 +230,111 @@ dd {
   text-transform: capitalize;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.board-tools {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.listing-actions {
+  margin-top: 1rem;
+}
+
+.listing-actions button {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+button.secondary {
+  border-color: #b9c9dc;
+  background: #fff;
+  color: #1e407c;
+}
+
+button.secondary:hover:not(:disabled) {
+  background: #e8eef7;
+}
+
+button.danger-text {
+  color: #9b1c1c;
+}
+
+button.danger {
+  border-color: #9b1c1c;
+  background: #9b1c1c;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #761414;
+}
+
+.success {
+  margin: 0 0 1rem;
+  color: #145c3d;
+}
+
+dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1.5rem;
+  border: 1px solid #d3deeb;
+  border-radius: 0.75rem;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(4 30 66 / 50%);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-grid label,
+.board-tools label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid #b9c9dc;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
 @media (max-width: 860px) {
   .board {
     grid-template-columns: minmax(0, 1fr);
