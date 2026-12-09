@@ -335,6 +335,75 @@ textarea {
   margin-top: 1.25rem;
 }
 
+.claim-intro {
+  margin: 0.6rem 0 1rem;
+  color: #4a5d75;
+}
+
+.claim-list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim-item {
+  padding: 1rem;
+  border: 1px solid #dce5ee;
+  border-radius: 0.5rem;
+  background: #f9fbfd;
+  overflow-wrap: anywhere;
+}
+
+.claim-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.claim-item p {
+  margin: 0.75rem 0;
+  white-space: pre-wrap;
+}
+
+.claim-item small {
+  color: #6b7c92;
+}
+
+.pill-claim {
+  background: #e8eef7;
+  color: #4a5d75;
+}
+
+.pill-claim-accepted {
+  background: #dcefe5;
+  color: #145c3d;
+}
+
+.pill-claim-rejected {
+  background: #f7e2dd;
+  color: #8f3220;
+}
+
+.claim-actions {
+  margin-top: 0.9rem;
+}
+
+.claim-actions button {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.claim-success {
+  margin: 1rem 0;
+  color: #145c3d;
+}
+
 @media (max-width: 860px) {
   .board {
     grid-template-columns: minmax(0, 1fr);

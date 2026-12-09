@@ -1,16 +1,7 @@
 import React, { useEffect, useState } from "react"
+import ClaimDialog from "./ClaimDialog.jsx"
 import ListingDialog from "./ListingDialog.jsx"
-
-async function requestListings(path, options) {
-  const response = await fetch(path, options)
-  if (!response.ok) {
-    const body = await response.json().catch(() => null)
-    throw new Error(body?.error || `Request failed (HTTP ${response.status}).`)
-  }
-  if (response.status !== 204) {
-    return response.json()
-  }
-}
+import { requestApi } from "./api.js"
 
 function formatDate(value) {
   if (!value)
@@ -37,7 +28,7 @@ function ListingFact({ label, value }) {
   )
 }
 
-function ListingCard({ listing, onEdit, onDelete }) {
+function ListingCard({ listing, onEdit, onDelete, onClaim, onViewClaims }) {
   return (
     <li className = {"listing listing-" + listing.type}>
       <div className = "listing-head">
@@ -55,14 +46,27 @@ function ListingCard({ listing, onEdit, onDelete }) {
       <div className="actions listing-actions">
         <button type="button" className="secondary" aria-label={`Edit ${listing.title}`} onClick={() => onEdit(listing)}>Edit</button>
         <button type="button" className="secondary danger-text" aria-label={`Delete ${listing.title}`} onClick={() => onDelete(listing)}>Delete</button>
+        {listing.type === "found" && listing.status === "active" && (
+          <button type="button" className="secondary" aria-label={`Submit a claim for ${listing.title}`} onClick={() => onClaim(listing)}>Submit claim</button>
+        )}
+        {listing.type === "found" && (
+          <button type="button" className="secondary" aria-label={`View claims for ${listing.title}`} onClick={() => onViewClaims(listing)}>View claims</button>
+        )}
       </div>
     </li>
   )
 }
 
-function ListingGroup({ heading, summary, listings, emptyText, onEdit, onDelete }) {
+function ListingGroup({ heading, summary, listings, emptyText, onEdit, onDelete, onClaim, onViewClaims }) {
   const cards = listings.map((listing) => (
-    <ListingCard key={listing._id} listing={listing} onEdit={onEdit} onDelete={onDelete} />
+    <ListingCard
+      key={listing._id}
+      listing={listing}
+      onEdit={onEdit}
+      onDelete={onDelete}
+      onClaim={onClaim}
+      onViewClaims={onViewClaims}
+    />
   ))
 
   let body = <p className = "empty">{emptyText}</p>
@@ -90,6 +94,7 @@ export default function App() {
   const [loadError, setLoadError] = useState("")
   const [status, setStatus] = useState("active")
   const [dialog, setDialog] = useState(null)
+  const [claimDialog, setClaimDialog] = useState(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
   const [message, setMessage] = useState("")
@@ -99,7 +104,7 @@ export default function App() {
     setLoadError("")
 
     try {
-      setListings(await requestListings(`/listings?status=${listingStatus}`))
+      setListings(await requestApi(`/listings?status=${listingStatus}`))
     } catch (error) {
       setLoadError(error.message)
     } finally {
@@ -115,6 +120,11 @@ export default function App() {
     setSaveError("")
     setMessage("")
     setDialog({ action, listing })
+  }
+
+  function openClaimDialog(action, listing) {
+    setMessage("")
+    setClaimDialog({ action, listing })
   }
 
   function changeStatus(event) {
@@ -148,7 +158,7 @@ export default function App() {
     setSaving(true)
     setSaveError("")
     try {
-      const saved = await requestListings(path, options)
+      const saved = await requestApi(path, options)
       setDialog(null)
       if (deleting) {
         setMessage("Listing deleted.")
@@ -170,6 +180,8 @@ export default function App() {
   const listingActions = {
     onEdit: (listing) => openDialog("edit", listing),
     onDelete: (listing) => openDialog("delete", listing),
+    onClaim: (listing) => openClaimDialog("submit", listing),
+    onViewClaims: (listing) => openClaimDialog("review", listing),
   }
 
   let board = null
@@ -215,6 +227,13 @@ export default function App() {
       {board}
       {dialog && (
         <ListingDialog {...dialog} busy={saving} error={saveError} onClose={() => setDialog(null)} onSubmit={submitListing} />
+      )}
+      {claimDialog && (
+        <ClaimDialog
+          {...claimDialog}
+          onClose={() => setClaimDialog(null)}
+          onClaimSubmitted={() => setMessage("Claim submitted for review.")}
+        />
       )}
     </main>
   )
